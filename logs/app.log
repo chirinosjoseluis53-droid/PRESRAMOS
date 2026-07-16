@@ -1,0 +1,114 @@
+2026-05-24 19:35:43,568 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-24 19:35:43,570 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-24 19:35:43,671 ERROR app: Unhandled exception
+Traceback (most recent call last):
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\.venv\Lib\site-packages\flask\app.py", line 1484, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\.venv\Lib\site-packages\flask\app.py", line 1469, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\app\routes\auth\__init__.py", line 66, in register
+    id=f"cliente_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}_{uuid.uuid4().hex[:8]}",
+                  ^^^^^^^^
+NameError: name 'datetime' is not defined
+2026-05-24 19:36:33,094 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-24 19:36:33,096 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:47:29,088 INFO app: Blueprint app.routes.auth not registered: cannot import name 'LoginAttempt' from 'app.models' (C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\app\models\__init__.py)
+2026-05-26 19:47:29,116 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:47:29,119 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:47:53,923 INFO app: Blueprint app.routes.auth not registered: cannot import name 'LoginAttempt' from 'app.models' (C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\app\models\__init__.py)
+2026-05-26 19:47:53,954 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:47:53,955 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:48:28,449 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:48:28,450 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:48:53,560 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:48:53,562 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:49:17,470 INFO app: Blueprint app.routes.auth not registered: Field.__init__() got an unexpected keyword argument 'missing'
+2026-05-26 19:49:17,498 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:49:17,500 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:49:17,597 ERROR app: Unhandled exception
+Traceback (most recent call last):
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\.venv\Lib\site-packages\flask\app.py", line 1484, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\.venv\Lib\site-packages\flask\app.py", line 1458, in dispatch_request
+    self.raise_routing_exception(req)
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\.venv\Lib\site-packages\flask\app.py", line 1440, in raise_routing_exception
+    raise request.routing_exception  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\.venv\Lib\site-packages\flask\ctx.py", line 353, in match_request
+    result = self.url_adapter.match(return_rule=True)  # type: ignore
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\jlchz\Desktop\Nueva carpeta (3)\GestorPrestamo-Python\.venv\Lib\site-packages\werkzeug\routing\map.py", line 624, in match
+    raise NotFound() from None
+werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+2026-05-26 19:49:38,438 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:49:38,439 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:51:09,406 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:51:09,408 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:51:43,667 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:51:43,670 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:52:23,504 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:52:23,505 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:52:34,704 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:52:34,707 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:52:56,454 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:52:56,456 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:53:18,607 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:53:18,609 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:53:40,574 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:53:40,575 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-05-26 19:54:06,521 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-05-26 19:54:06,522 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-07-02 22:46:42,285 INFO app: Blueprint app.routes.auth not registered: No module named 'marshmallow'
+2026-07-02 22:46:42,292 INFO app: Blueprint app.routes.clientes not registered: No module named 'marshmallow'
+2026-07-02 22:46:42,299 INFO app: Blueprint app.routes.prestamos not registered: No module named 'marshmallow'
+2026-07-02 22:46:42,307 INFO app: Blueprint app.routes.pagos not registered: No module named 'marshmallow'
+2026-07-02 22:46:42,313 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-07-02 22:46:42,314 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-07-02 22:46:44,756 INFO app: Blueprint app.routes.auth not registered: No module named 'marshmallow'
+2026-07-02 22:46:44,759 INFO app: Blueprint app.routes.clientes not registered: No module named 'marshmallow'
+2026-07-02 22:46:44,762 INFO app: Blueprint app.routes.prestamos not registered: No module named 'marshmallow'
+2026-07-02 22:46:44,766 INFO app: Blueprint app.routes.pagos not registered: No module named 'marshmallow'
+2026-07-02 22:46:44,769 INFO app: Blueprint app.routes.uploads not registered: No module named 'app.routes.uploads'
+2026-07-02 22:46:44,770 INFO app: Blueprint app.routes.web not registered: No module named 'app.routes.web'
+2026-07-02 22:46:55,070 ERROR app: Unhandled exception
+Traceback (most recent call last):
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1484, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1458, in dispatch_request
+    self.raise_routing_exception(req)
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1440, in raise_routing_exception
+    raise request.routing_exception  # type: ignore
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\ctx.py", line 353, in match_request
+    result = self.url_adapter.match(return_rule=True)  # type: ignore
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\werkzeug\routing\map.py", line 629, in match
+    raise NotFound() from None
+werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+2026-07-02 22:46:55,376 ERROR app: Unhandled exception
+Traceback (most recent call last):
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1484, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1458, in dispatch_request
+    self.raise_routing_exception(req)
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1440, in raise_routing_exception
+    raise request.routing_exception  # type: ignore
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\ctx.py", line 353, in match_request
+    result = self.url_adapter.match(return_rule=True)  # type: ignore
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\werkzeug\routing\map.py", line 629, in match
+    raise NotFound() from None
+werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.
+2026-07-02 22:47:05,888 ERROR app: Unhandled exception
+Traceback (most recent call last):
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1484, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1458, in dispatch_request
+    self.raise_routing_exception(req)
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\app.py", line 1440, in raise_routing_exception
+    raise request.routing_exception  # type: ignore
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\flask\ctx.py", line 353, in match_request
+    result = self.url_adapter.match(return_rule=True)  # type: ignore
+  File "C:\Users\jlchz\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.8_qbz5n2kfra8p0\LocalCache\local-packages\Python38\site-packages\werkzeug\routing\map.py", line 629, in match
+    raise NotFound() from None
+werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.

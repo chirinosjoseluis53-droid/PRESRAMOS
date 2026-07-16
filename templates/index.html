@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestor de Préstamos - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.2">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div class="login-container" id="loginScreen">
+            <div class="login-box">
+                <h1 class="title">💰 Gestor de Préstamos</h1>
+                <p class="subtitle">Sistema de Gestión de Cobros</p>
+                
+                <div class="form-container">
+                    <h2 class="form-title">Iniciar Sesión</h2>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Usuario (Cédula)</label>
+                        <input 
+                            type="text" 
+                            id="loginUsername" 
+                            class="text-input" 
+                            placeholder="Ej: 12345678 o admin"
+                        >
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Contraseña</label>
+                        <input 
+                            type="password" 
+                            id="loginPassword" 
+                            class="text-input" 
+                            placeholder="Ingresa tu contraseña"
+                        >
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="handleLogin()">
+                        <span id="loginBtnText">Iniciar Sesión</span>
+                    </button>
+                    
+                    <div class="divider">
+                        <span>o</span>
+                    </div>
+                    
+                    <button class="btn btn-secondary" onclick="showRegister()">
+                        Registrarse
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Register Screen -->
+        <div class="login-container hidden" id="registerScreen">
+            <div class="login-box">
+                <h1 class="title">📝 Registro</h1>
+                <p class="subtitle">Crear nueva cuenta</p>
+                
+                <div class="form-container">
+                    <div class="input-row">
+                        <div class="input-group half">
+                            <label class="input-label">Nombre *</label>
+                            <input type="text" id="regNombre" class="text-input" placeholder="Nombre">
+                        </div>
+                        <div class="input-group half">
+                            <label class="input-label">Apellido *</label>
+                            <input type="text" id="regApellido" class="text-input" placeholder="Apellido">
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Cédula *</label>
+                        <input type="text" id="regCedula" class="text-input" placeholder="Número de cédula">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Teléfono *</label>
+                        <input type="tel" id="regTelefono" class="text-input" placeholder="04121234567">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Correo *</label>
+                        <input type="email" id="regCorreo" class="text-input" placeholder="email@ejemplo.com">
+                    </div>
+                    
+                    <div class="input-row">
+                        <div class="input-group half">
+                            <label class="input-label">Contraseña *</label>
+                            <input type="password" id="regPassword" class="text-input" placeholder="Contraseña">
+                        </div>
+                        <div class="input-group half">
+                            <label class="input-label">Confirmar *</label>
+                            <input type="password" id="regConfirmPassword" class="text-input" placeholder="Repetir contraseña">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="handleRegister()">
+                        Crear Cuenta
+                    </button>
+                    
+                    <button class="btn btn-link" onclick="showLogin()">
+                        ← Ya tengo cuenta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

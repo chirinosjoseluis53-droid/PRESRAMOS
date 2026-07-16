@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.venv-1/
+node_modules/
+fincas.rar

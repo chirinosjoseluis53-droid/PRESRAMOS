@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestor de Préstamos - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.2">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- Leaflet CSS & JS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            <h1 class="header-title" id="headerTitle">DASHBOARD</h1>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <div id="notificationBell" style="position: relative; cursor: pointer; font-size: 20px;" onclick="showScreen('soporte')" title="Notificaciones de Soporte">
+                    🔔
+                    <span id="notificationBadge" style="display: none; position: absolute; top: -5px; right: -8px; background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 11px; font-weight: bold;">0</span>
+                </div>
+                <div class="header-dropdown-container" style="position: relative;">
+                    <button class="logout-btn" onclick="toggleUserDropdown()" id="btnUserDropdown">OPCIONES ⚙️</button>
+                    <div id="userDropdownMenu" class="user-dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; z-index: 1000; min-width: 150px;">
+                        <button id="menuPerfil" onclick="showScreen('perfil'); toggleUserDropdown()" style="display: none; width: 100%; padding: 12px 16px; border: none; background: none; text-align: left; cursor: pointer; border-bottom: 1px solid #eee;">
+                            👤 Perfil
+                        </button>
+                        <button onclick="showScreen('config'); toggleUserDropdown()" style="width: 100%; padding: 12px 16px; border: none; background: none; text-align: left; cursor: pointer; border-bottom: 1px solid #eee;">
+                            ⚙️ Ajustes
+                        </button>
+                        <button onclick="handleLogout()" style="width: 100%; padding: 12px 16px; border: none; background: none; text-align: left; cursor: pointer; color: red;">
+                            🚪 Salir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Side Menu -->
+        <nav class="side-menu" id="sideMenu">
+            <div class="menu-header">
+                <h2>MENÚ</h2>
+                <button class="close-btn" onclick="toggleMenu()">×</button>
+            </div>
+            <div class="menu-items">
+                <button class="menu-item active" onclick="showScreen('dashboard')">
+                    📊 Dashboard
+                </button>
+                <button class="menu-item" id="menuClientes" onclick="showScreen('clientes')">
+                    👥 Clientes
+                </button>
+                <button class="menu-item" onclick="showScreen('prestamos')">
+                    💰 Préstamos
+                </button>
+                <button class="menu-item" id="menuReporteCliente" onclick="showScreen('miReporte')" style="display: none;">
+                    📄 Mi Reporte
+                </button>
+
+                <button class="menu-item" id="menuReportes" onclick="showScreen('reportes')">
+                    📈 Reportes
+                </button>
+                <button class="menu-item" id="menuReportePorClienteAdmin" onclick="showScreen('reportePorClienteAdmin')" style="display: none;">
+                    📄 Reporte por Clientes
+                </button>
+                <button class="menu-item" id="menuSoporte" onclick="showScreen('soporte')">
+                    🎧 Soporte
+                </button>
+            </div>
+        </nav>
+        
+        <!-- Overlay -->
+        <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Screen -->
+            <div class="screen active" id="dashboardScreen">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value" id="statClientes">0</div>
+                        <div class="stat-label">Clientes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-value" id="statPrestamos">0</div>
+                        <div class="stat-label">Préstamos Activos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value" id="statCompletados">0</div>
+                        <div class="stat-label">Completados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💵</div>
+                        <div class="stat-value" id="statMonto">$0</div>
+                        <div class="stat-label">Total Prestado</div>
+                    </div>
+                </div>
+                
+                <!-- Gráficos -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <canvas id="prestamosChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="montosChart"></canvas>
+                    </div>
+                </div>
+                
+                <div id="alertasContainer" class="alertas-container" style="display: none; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Se llena con JS -->
+                </div>
+                                
+                <div class="recent-section">
+                    <h3>Préstamos Recientes</h3>
+                    <div id="recentPrestamos" class="card-list">
+                        <!-- Se llena con JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Clientes Screen -->
+            <div class="screen" id="clientesScreen">
+                <div class="screen-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>👥 Lista de Clientes</h2>
+                    <button class="btn btn-primary btn-small" onclick="showScreen('adminRegistroCliente')">+ Nuevo Cliente</button>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" id="searchClientes" class="text-input" 
+                           placeholder="🔍 Buscar cliente..." onkeyup="searchClientes()">
+                </div>
+                
+                <div id="clientesList" class="card-list">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+            
+            <!-- Cliente Detalle Screen -->
+            <div class="screen" id="clienteDetalleScreen">
+                <div class="screen-header">
+                    <button class="btn btn-secondary" onclick="showScreen('clientes')">
+                        ← Volver a Clientes
+                    </button>
+                    <h2>👤 Detalle del Cliente</h2>
+                </div>
+                
+                <div class="cliente-detalle-container">
+                    <div class="cliente-detalle-header">
+                        <div class="cliente-detalle-avatar">
+                            <span class="avatar-icon-large">👤</span>
+                        </div>
+                        <div class="cliente-detalle-info">
+                            <h2 id="clienteDetalleNombre">-</h2>
+                            <p class="cliente-detalle-pais" id="clienteDetallePais">-</p>
+                            <span class="cliente-detalle-status" id="clienteDetalleStatus">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="cliente-detalle-sections">
+                        <div class="cliente-detalle-section">
+                            <h4>📋 Información Personal</h4>
+                            <div class="detalle-grid">
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Cédula:</span>
+                                    <span class="detalle-valor" id="clienteDetalleCedula">-</span>
+                                </div>
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Teléfono:</span>
+                                    <span class="detalle-valor" id="clienteDetalleTelefono">-</span>
+                                </div>
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Correo:</span>
+                                    <span class="detalle-valor" id="clienteDetalleCorreo">-</span>
+                                </div>
+                                <div class="detalle-item">
+                                    <span class="detalle-label">País:</span>
+                                    <span class="detalle-valor" id="clienteDetallePaisInfo">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="cliente-detalle-section">
+                            <h4>📍 Ubicación</h4>
+                            <div class="detalle-grid">
+                                <div class="detalle-item full-width">
+                                    <span class="detalle-label">Dirección:</span>
+                                    <span class="detalle-valor" id="clienteDetalleDireccion">-</span>
+                                </div>
+                                <div class="detalle-item full-width">
+                                    <span class="detalle-label">Referencia:</span>
+                                    <span class="detalle-valor" id="clienteDetalleReferencia">-</span>
+                                </div>
+                            </div>
+                            <div id="btnGpsContainer" style="margin-top: 15px; display: none; text-align: center;">
+                                <button id="btnAbrirGps" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                    🗺️ Abrir Ruta en GPS (Google Maps)
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="cliente-detalle-section">
+                            <h4>📸 Documentación</h4>
+                            <div class="docs-grid">
+                                <div class="doc-card" id="clienteDetalleFoto">
+                                    <span class="doc-icon">📷</span>
+                                    <span class="doc-label">Foto Personal</span>
+                                    <span class="doc-status" id="clienteDetalleFotoStatus">-</span>
+                                    <button class="btn btn-small btn-primary" id="clienteDetalleFotoBtn" style="display: none;">Ver</button>
+                                </div>
+                                <div class="doc-card" id="clienteDetalleCedulaFrente">
+                                    <span class="doc-icon">🪪</span>
+                                    <span class="doc-label">Cédula Frente</span>
+                                    <span class="doc-status" id="clienteDetalleCedulaFrenteStatus">-</span>
+                                    <button class="btn btn-small btn-primary" id="clienteDetalleCedulaFrenteBtn" style="display: none;">Ver</button>
+                                </div>
+                                <div class="doc-card" id="clienteDetalleCedulaReverso">
+                                    <span class="doc-icon">🪪</span>
+                                    <span class="doc-label">Cédula Reverso</span>
+                                    <span class="doc-status" id="clienteDetalleCedulaReversoStatus">-</span>
+                                    <button class="btn btn-small btn-primary" id="clienteDetalleCedulaReversoBtn" style="display: none;">Ver</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="cliente-detalle-section">
+                            <h4>📅 Información de Cuenta</h4>
+                            <div class="detalle-grid">
+                                <div class="detalle-item">
+                                    <span class="detalle-label">ID:</span>
+                                    <span class="detalle-valor" id="clienteDetalleId">-</span>
+                                </div>
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Fecha Registro:</span>
+                                    <span class="detalle-valor" id="clienteDetalleFecha">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Préstamos Screen -->
+            
+            <!-- Admin Registro Cliente Screen -->
+            <div class="screen" id="adminRegistroClienteScreen">
+                <div class="screen-header">
+                    <button class="btn btn-icon" onclick="showScreen('clientes')" title="Volver">
+                        <span style="font-size: 20px;">←</span> Volver
+                    </button>
+                    <h2>👤 Registrar Nuevo Cliente</h2>
+                </div>
+                <div class="form-card" style="max-width: 600px; margin: 20px auto; padding: 20px; background: var(--bg-card); border-radius: 12px; box-shadow: var(--shadow);">
+                    <div class="input-row">
+                        <div class="input-group half">
+                            <label class="input-label">Nombre *</label>
+                            <input type="text" id="adminRegNombre" class="text-input" placeholder="Nombre">
+                        </div>
+                        <div class="input-group half">
+                            <label class="input-label">Apellido *</label>
+                            <input type="text" id="adminRegApellido" class="text-input" placeholder="Apellido">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Cédula *</label>
+                        <input type="text" id="adminRegCedula" class="text-input" placeholder="Número de cédula">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Teléfono *</label>
+                        <input type="tel" id="adminRegTelefono" class="text-input" placeholder="04121234567">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Correo *</label>
+                        <input type="email" id="adminRegCorreo" class="text-input" placeholder="email@ejemplo.com">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Contraseña Temporal *</label>
+                        <input type="password" id="adminRegPassword" class="text-input" placeholder="Contraseña">
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="adminRegistrarCliente()">Guardar Cliente</button>
+                </div>
+            </div>
+
+            <div class="screen" id="prestamosScreen">
+                <div class="screen-header">
+                    <h2 id="prestamosTitle">💰 Mis Préstamos</h2>
+                    <button class="btn btn-primary" id="btnNuevoPrestamo" onclick="showScreen('nuevoPrestamo')" style="display: none;">
+                        ➕ Nuevo Préstamo
+                    </button>
+                </div>
+                
+                <div class="filter-tabs">
+                    <button class="tab-btn active" onclick="filterPrestamos('todos')">Todos</button>
+                    <button class="tab-btn" onclick="filterPrestamos('activos')">Activos</button>
+                    <button class="tab-btn" onclick="filterPrestamos('completados')">Completados</button>
+                </div>
+                
+                <div id="prestamosList" class="card-list">
+                    <!-- Se llena con JS -->
+                </div>
+            </div>
+            
+            <!-- Nuevo Préstamo Screen -->
+            <div class="screen" id="nuevoPrestamoScreen">
+                <div class="screen-header">
+                    <h2>💰 Nuevo Préstamo</h2>
+                    <button class="btn btn-secondary" onclick="showScreen('prestamos')">
+                        ← Volver
+                    </button>
+                </div>
+                
+                <!-- Información del Cliente Seleccionado -->
+                <div class="info-box hidden" id="clienteInfoBox">
+                    <h4>👤 Información del Cliente</h4>
+                    <div id="clienteInfoContent">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+                
+                <div class="form-container">
+                    <!-- Sección: Datos del Cliente -->
+                    <div class="form-section">
+                        <h3 class="section-title">👤 Datos del Cliente</h3>
+                        <div class="input-group">
+                            <label class="input-label">Cliente *</label>
+                            <select id="nuevoPrestamoCliente" class="text-input" onchange="cargarInfoCliente()">
+                                <option value="">Seleccionar cliente...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección: Datos del Préstamo -->
+                    <div class="form-section">
+                        <h3 class="section-title">💰 Datos del Préstamo</h3>
+                        
+                        <div class="input-row">
+                            <div class="input-group half">
+                                <label class="input-label">Monto Principal *</label>
+                                <input type="number" id="nuevoPrestamoMonto" class="text-input" placeholder="0.00" onchange="calcularTotalNuevo()" min="1" step="0.01">
+                                <small class="input-help">Monto base del préstamo</small>
+                            </div>
+                            <div class="input-group half">
+                                <label class="input-label">Tasa de Interés % *</label>
+                                <input type="number" id="nuevoPrestamoTasa" class="text-input" value="10" onchange="calcularTotalNuevo()" min="0" max="100" step="0.1">
+                                <small class="input-help">Porcentaje de interés anual</small>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Interés Calculado</label>
+                            <input type="text" id="nuevoPrestamoInteres" class="text-input" readonly>
+                            <small class="input-help">Monto total de intereses</small>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Monto Total a Pagar</label>
+                            <input type="text" id="nuevoPrestamoTotal" class="text-input" readonly>
+                            <small class="input-help">Monto principal + intereses</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección: Configuración de Pagos -->
+                    <div class="form-section">
+                        <h3 class="section-title">📅 Configuración de Pagos</h3>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Tipo de Pago</label>
+                            <select id="nuevoPrestamoTipoPago" class="text-input" onchange="toggleCuotasNuevo()">
+                                <option value="cuota">💳 Cuotas Mensuales</option>
+                                <option value="unico">💵 Pago Único</option>
+                                <option value="semanal">📅 Cuotas Semanales</option>
+                                <option value="quincenal">🗓️ Cuotas Quincenales</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-row" id="cuotasRowNuevo">
+                            <div class="input-group half">
+                                <label class="input-label">Número de Cuotas</label>
+                                <input type="number" id="nuevoPrestamoCuotas" class="text-input" value="12" onchange="calcularCuotaNuevo()" min="1" max="60">
+                                <small class="input-help">Cantidad de pagos a realizar</small>
+                            </div>
+                            <div class="input-group half">
+                                <label class="input-label">Monto por Cuota</label>
+                                <input type="text" id="nuevoPrestamoMontoCuota" class="text-input" readonly>
+                                <small class="input-help">Valor de cada pago</small>
+                            </div>
+                        </div>
+                        
+                        <div class="input-row">
+                            <div class="input-group half">
+                                <label class="input-label">Día de Pago</label>
+                                <input type="number" id="nuevoPrestamoDiaPago" class="text-input" min="1" max="31" value="1">
+                                <small class="input-help">Día del mes para cobrar</small>
+                            </div>
+                            <div class="input-group half">
+                                <label class="input-label">Fecha de Inicio</label>
+                                <input type="date" id="nuevoPrestamoFechaInicio" class="text-input">
+                                <small class="input-help">Cuándo comienza el préstamo</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección: Comprobante de Entrega de Dinero -->
+                    <div class="form-section">
+                        <h3 class="section-title">📸 Comprobante de Entrega</h3>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Método de Entrega del Dinero *</label>
+                            <select id="nuevoPrestamoMetodoEntrega" class="text-input" onchange="toggleMetodoEntregaNuevo()">
+                                <option value="efectivo">💵 Efectivo (Foto de entrega/recibo física)</option>
+                                <option value="transferencia">🏦 Transferencia (Capture de pantalla de transferencia)</option>
+                            </select>
+                            <small class="input-help">Seleccione cómo se entregó el dinero al cliente</small>
+                        </div>
+                        
+                        <div class="upload-group" id="grupoComprobanteNuevo">
+                            <label class="upload-label" id="labelComprobanteNuevo">Foto del recibo firmado o dinero entregado *</label>
+                            <div class="upload-area" id="areaComprobanteNuevo" onclick="document.getElementById('inputComprobanteNuevo').click()">
+                                <input type="file" id="inputComprobanteNuevo" accept="image/*" style="display: none;" onchange="handleFileSelect(this, 'previewComprobanteNuevo', 'areaComprobanteNuevo')">
+                                <div class="upload-content" id="contentComprobanteNuevo">
+                                    <span class="upload-icon">📷</span>
+                                    <span class="upload-text">Haz clic para subir foto del comprobante</span>
+                                </div>
+                                <img id="previewComprobanteNuevo" class="preview-image" style="display: none;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección: Detalles Adicionales -->
+                    <div class="form-section">
+                        <h3 class="section-title">📝 Detalles Adicionales</h3>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Propósito del Préstamo</label>
+                            <select id="nuevoPrestamoProposito" class="text-input">
+                                <option value="">Seleccionar...</option>
+                                <option value="personal">💳 Personal</option>
+                                <option value="negocio">🏢 Negocio</option>
+                                <option value="educacion">📚 Educación</option>
+                                <option value="salud">🏥 Salud</option>
+                                <option value="vivienda">🏠 Vivienda</option>
+                                <option value="vehiculo">🚗 Vehículo</option>
+                                <option value="otro">📦 Otro</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Descripción / Notas</label>
+                            <textarea id="nuevoPrestamoDescripcion" class="text-input" rows="3" placeholder="Detalles adicionales del préstamo..."></textarea>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Garantía (opcional)</label>
+                            <input type="text" id="nuevoPrestamoGarantia" class="text-input" placeholder="Describir garantía si aplica...">
+                        </div>
+                    </div>
+                    
+                    <!-- Resumen del Préstamo -->
+                    <div class="summary-box">
+                        <h3>📊 Resumen del Préstamo</h3>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <span class="summary-label">Monto Principal:</span>
+                                <span class="summary-value" id="summaryMonto">$0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Tasa de Interés:</span>
+                                <span class="summary-value" id="summaryTasa">10%</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Intereses:</span>
+                                <span class="summary-value" id="summaryIntereses">$0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Total a Pagar:</span>
+                                <span class="summary-value summary-total" id="summaryTotal">$0.00</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Cuotas:</span>
+                                <span class="summary-value" id="summaryCuotas">12</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Valor Cuota:</span>
+                                <span class="summary-value" id="summaryCuotaValor">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones de Acción -->
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" onclick="showScreen('prestamos')">
+                            ← Cancelar
+                        </button>
+                        <button class="btn btn-primary" onclick="crearNuevoPrestamo()">
+                            💰 Crear Préstamo
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Perfil Screen -->
+            <div class="screen" id="perfilScreen">
+                <div class="screen-header">
+                    <h2>👤 Mi Perfil</h2>
+                    <button class="btn btn-primary" onclick="editarPerfil()">
+                        ✏️ Editar
+                    </button>
+                </div>
+                
+                <!-- Vista Normal -->
+                <div id="vistaPerfilNormal">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <span class="avatar-icon">👤</span>
+                            </div>
+                            <div class="profile-info">
+                                <h3 class="profile-name" id="profileNombre">-</h3>
+                                <p class="profile-rol" id="profileRol">-</p>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-sections">
+                            <div class="profile-section">
+                                <h4>📋 Información Personal</h4>
+                                <div class="profile-info-grid">
+                                    <div class="info-item">
+                                        <span class="info-label">Nombre Completo:</span>
+                                        <span class="info-value" id="profileNombreCompleto">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Cédula:</span>
+                                        <span class="info-value" id="profileCedula">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Teléfono:</span>
+                                        <span class="info-value" id="profileTelefono">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Correo:</span>
+                                        <span class="info-value" id="profileCorreo">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-section">
+                                <h4>📍 Ubicación</h4>
+                                <div class="profile-info-grid">
+                                    <div class="info-item">
+                                        <span class="info-label">Dirección:</span>
+                                        <span class="info-value" id="profileDireccion">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Referencia:</span>
+                                        <span class="info-value" id="profileReferencia">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">País:</span>
+                                        <span class="info-value" id="profilePais">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-section">
+                                <h4>📅 Cuenta</h4>
+                                <div class="profile-info-grid">
+                                    <div class="info-item">
+                                        <span class="info-label">Usuario:</span>
+                                        <span class="info-value" id="profileUsuario">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Rol:</span>
+                                        <span class="info-value" id="profileRolInfo">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Estado:</span>
+                                        <span class="info-value" id="profileEstado">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">Fecha Registro:</span>
+                                        <span class="info-value" id="profileFechaRegistro">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-section">
+                                <h4>📸 Documentación</h4>
+                                <div class="profile-docs">
+                                    <div class="doc-item">
+                                        <span class="doc-label">Foto Personal:</span>
+                                        <span class="doc-status clickable" id="docFotoStatus" onclick="verFoto('persona')" title="Click para ver foto">❌ No subida</span>
+                                    </div>
+                                    <div class="doc-item">
+                                        <span class="doc-label">Cédula Frente:</span>
+                                        <span class="doc-status clickable" id="docCedulaFrenteStatus" onclick="verFoto('cedula_frente')" title="Click para ver foto">❌ No subida</span>
+                                    </div>
+                                    <div class="doc-item">
+                                        <span class="doc-label">Cédula Reverso:</span>
+                                        <span class="doc-status clickable" id="docCedulaReversoStatus" onclick="verFoto('cedula_reverso')" title="Click para ver foto">❌ No subida</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vista Edición -->
+                <div id="vistaPerfilEdicion" style="display: none;">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <span class="avatar-icon">👤</span>
+                            </div>
+                            <div class="profile-info">
+                                <h3 class="profile-name">Editar Perfil</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="form-container">
+                            <div class="input-row">
+                                <div class="input-group half">
+                                    <label class="input-label">Nombre *</label>
+                                    <input type="text" id="editNombre" class="text-input" placeholder="Nombre">
+                                </div>
+                                <div class="input-group half">
+                                    <label class="input-label">Apellido *</label>
+                                    <input type="text" id="editApellido" class="text-input" placeholder="Apellido">
+                                </div>
+                            </div>
+                            
+                            <div class="input-row">
+                                <div class="input-group half">
+                                    <label class="input-label">Teléfono *</label>
+                                    <input type="tel" id="editTelefono" class="text-input" placeholder="04121234567">
+                                </div>
+                                <div class="input-group half">
+                                    <label class="input-label">Correo *</label>
+                                    <input type="email" id="editCorreo" class="text-input" placeholder="email@ejemplo.com">
+                                </div>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Dirección *</label>
+                                <input type="text" id="editDireccion" class="text-input" placeholder="Calle Principal #123">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Referencia de Dirección *</label>
+                                <input type="text" id="editReferencia" class="text-input" placeholder="Casa esquina con farmacia">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">País</label>
+                                <select id="editPais" class="text-input">
+                                    <option value="">Selecciona tu país...</option>
+                                    <option value="ve">🇻🇪 Venezuela</option>
+                                    <option value="co">🇨🇴 Colombia</option>
+                                    <option value="pe">🇵🇪 Perú</option>
+                                    <option value="ec">🇪🇨 Ecuador</option>
+                                    <option value="ar">🇦🇷 Argentina</option>
+                                    <option value="cl">🇨🇱 Chile</option>
+                                    <option value="mx">🇲🇽 México</option>
+                                    <option value="us">🇺🇸 Estados Unidos</option>
+                                    <option value="es">🇪🇸 España</option>
+                                    <option value="do">🇩🇴 República Dominicana</option>
+                                    <option value="pa">🇵🇦 Panamá</option>
+                                    <option value="cr">🇨🇷 Costa Rica</option>
+                                    <option value="gt">🇬🇹 Guatemala</option>
+                                    <option value="hn">🇭🇳 Honduras</option>
+                                    <option value="sv">🇸🇻 El Salvador</option>
+                                    <option value="ni">🇳🇮 Nicaragua</option>
+                                    <option value="bo">🇧🇴 Bolivia</option>
+                                    <option value="py">🇵🇾 Paraguay</option>
+                                    <option value="uy">🇺🇾 Uruguay</option>
+                                    <option value="br">🇧🇷 Brasil</option>
+                                    <option value="otro">🌎 Otro país</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Sección de Imágenes -->
+                            <div class="form-section">
+                                <h3 class="section-title">📸 Actualizar Imágenes</h3>
+                                
+                                <div class="image-edit-grid">
+                                    <div class="image-edit-item">
+                                        <label class="input-label">Foto Personal</label>
+                                        <div class="current-image-preview" id="currentFotoPersonal">
+                                            <img id="editFotoPersonalPreview" src="" alt="Foto actual" style="display: none; max-width: 100px; max-height: 100px; border-radius: 8px;">
+                                            <span id="editFotoPersonalText">No hay foto</span>
+                                        </div>
+                                        <input type="file" id="editFotoPersonal" accept="image/*" onchange="previewEditImage('foto_personal')" style="display: none;">
+                                        <button type="button" class="btn btn-small btn-secondary" onclick="document.getElementById('editFotoPersonal').click()">
+                                            📷 Cambiar Foto
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="image-edit-item">
+                                        <label class="input-label">Cédula Frente</label>
+                                        <div class="current-image-preview" id="currentCedulaFrente">
+                                            <img id="editCedulaFrentePreview" src="" alt="Cédula frente" style="display: none; max-width: 100px; max-height: 100px; border-radius: 8px;">
+                                            <span id="editCedulaFrenteText">No hay foto</span>
+                                        </div>
+                                        <input type="file" id="editCedulaFrente" accept="image/*" onchange="previewEditImage('cedula_frente')" style="display: none;">
+                                        <button type="button" class="btn btn-small btn-secondary" onclick="document.getElementById('editCedulaFrente').click()">
+                                            📷 Cambiar Foto
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="image-edit-item">
+                                        <label class="input-label">Cédula Reverso</label>
+                                        <div class="current-image-preview" id="currentCedulaReverso">
+                                            <img id="editCedulaReversoPreview" src="" alt="Cédula reverso" style="display: none; max-width: 100px; max-height: 100px; border-radius: 8px;">
+                                            <span id="editCedulaReversoText">No hay foto</span>
+                                        </div>
+                                        <input type="file" id="editCedulaReverso" accept="image/*" onchange="previewEditImage('cedula_reverso')" style="display: none;">
+                                        <button type="button" class="btn btn-small btn-secondary" onclick="document.getElementById('editCedulaReverso').click()">
+                                            📷 Cambiar Foto
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-secondary" onclick="cancelarEdicion()">
+                                    ← Cancelar
+                                </button>
+                                <button class="btn btn-primary" onclick="guardarCambiosPerfil()">
+                                    💾 Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mis Datos Screen -->
+            <div class="screen" id="misDatosScreen">
+                <div class="screen-header">
+                    <h2>🪪 Mis Datos</h2>
+                    <button class="btn btn-primary" onclick="editarMisDatos()">
+                        ✏️ Editar
+                    </button>
+                </div>
+                
+                <!-- Vista Normal -->
+                <div id="vistaMisDatosNormal">
+                    <div class="cliente-detalle-container">
+                        <div class="cliente-detalle-header">
+                            <div class="cliente-detalle-avatar">
+                                <span class="avatar-icon-large">👤</span>
+                            </div>
+                            <div class="cliente-detalle-info">
+                                <h2 id="misDatosNombre">-</h2>
+                                <p class="cliente-detalle-pais" id="misDatosPais">-</p>
+                                <span class="cliente-detalle-status" id="misDatosStatus">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="cliente-detalle-sections">
+                            <div class="cliente-detalle-section">
+                                <h4>📋 Información Personal</h4>
+                                <div class="detalle-grid">
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">Cédula:</span>
+                                        <span class="detalle-valor" id="misDatosCedula">-</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">Nombre:</span>
+                                        <span class="detalle-valor" id="misDatosNombreCompleto">-</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">Teléfono:</span>
+                                        <span class="detalle-valor" id="misDatosTelefono">-</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">Correo:</span>
+                                        <span class="detalle-valor" id="misDatosCorreo">-</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">País:</span>
+                                        <span class="detalle-valor" id="misDatosPaisInfo">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="cliente-detalle-section">
+                                <h4>📍 Ubicación</h4>
+                                <div class="detalle-grid">
+                                    <div class="detalle-item full-width">
+                                        <span class="detalle-label">Dirección:</span>
+                                        <span class="detalle-valor" id="misDatosDireccion">-</span>
+                                    </div>
+                                    <div class="detalle-item full-width">
+                                        <span class="detalle-label">Referencia:</span>
+                                        <span class="detalle-valor" id="misDatosReferencia">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="cliente-detalle-section">
+                                <h4>📸 Documentación</h4>
+                                <div class="docs-grid">
+                                    <div class="doc-card" id="misDatosFoto">
+                                        <span class="doc-icon">📷</span>
+                                        <span class="doc-label">Foto Personal</span>
+                                        <span class="doc-status" id="misDatosFotoStatus">-</span>
+                                        <button class="btn btn-small btn-primary" id="misDatosFotoBtn" onclick="verFotoMisDatos('persona')" style="display: none;">Ver</button>
+                                    </div>
+                                    <div class="doc-card" id="misDatosCedulaFrente">
+                                        <span class="doc-icon">🪪</span>
+                                        <span class="doc-label">Cédula Frente</span>
+                                        <span class="doc-status" id="misDatosCedulaFrenteStatus">-</span>
+                                        <button class="btn btn-small btn-primary" id="misDatosCedulaFrenteBtn" onclick="verFotoMisDatos('cedula_frente')" style="display: none;">Ver</button>
+                                    </div>
+                                    <div class="doc-card" id="misDatosCedulaReverso">
+                                        <span class="doc-icon">🪪</span>
+                                        <span class="doc-label">Cédula Reverso</span>
+                                        <span class="doc-status" id="misDatosCedulaReversoStatus">-</span>
+                                        <button class="btn btn-small btn-primary" id="misDatosCedulaReversoBtn" onclick="verFotoMisDatos('cedula_reverso')" style="display: none;">Ver</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="cliente-detalle-section">
+                                <h4>📅 Información de Cuenta</h4>
+                                <div class="detalle-grid">
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">ID:</span>
+                                        <span class="detalle-valor" id="misDatosId">-</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">Fecha Registro:</span>
+                                        <span class="detalle-valor" id="misDatosFecha">-</span>
+                                    </div>
+                                    <div class="detalle-item">
+                                        <span class="detalle-label">Estado:</span>
+                                        <span class="detalle-valor" id="misDatosEstadoRegistro">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vista Edición -->
+                <div id="vistaMisDatosEdicion" style="display: none;">
+                    <div class="cliente-detalle-container">
+                        <div class="cliente-detalle-header">
+                            <div class="cliente-detalle-avatar">
+                                <span class="avatar-icon-large">✏️</span>
+                            </div>
+                            <div class="cliente-detalle-info">
+                                <h2>Editar Mis Datos</h2>
+                            </div>
+                        </div>
+                        
+                        <div class="form-container">
+                            <div class="input-row">
+                                <div class="input-group half">
+                                    <label class="input-label">Nombre *</label>
+                                    <input type="text" id="editMisDatosNombre" class="text-input" placeholder="Nombre">
+                                </div>
+                                <div class="input-group half">
+                                    <label class="input-label">Apellido *</label>
+                                    <input type="text" id="editMisDatosApellido" class="text-input" placeholder="Apellido">
+                                </div>
+                            </div>
+                            
+                            <div class="input-row">
+                                <div class="input-group half">
+                                    <label class="input-label">Teléfono *</label>
+                                    <input type="tel" id="editMisDatosTelefono" class="text-input" placeholder="04121234567">
+                                </div>
+                                <div class="input-group half">
+                                    <label class="input-label">Correo *</label>
+                                    <input type="email" id="editMisDatosCorreo" class="text-input" placeholder="email@ejemplo.com">
+                                </div>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Dirección</label>
+                                <input type="text" id="editMisDatosDireccion" class="text-input" placeholder="Calle Principal #123">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Referencia de Dirección</label>
+                                <input type="text" id="editMisDatosReferencia" class="text-input" placeholder="Casa esquina con farmacia">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">País</label>
+                                <select id="editMisDatosPais" class="text-input">
+                                    <option value="">Selecciona tu país...</option>
+                                    <option value="ve">🇻🇪 Venezuela</option>
+                                    <option value="co">🇨🇴 Colombia</option>
+                                    <option value="pe">🇵🇪 Perú</option>
+                                    <option value="ec">🇪🇨 Ecuador</option>
+                                    <option value="ar">🇦🇷 Argentina</option>
+                                    <option value="cl">🇨🇱 Chile</option>
+                                    <option value="mx">🇲🇽 México</option>
+                                    <option value="us">🇺🇸 Estados Unidos</option>
+                                    <option value="es">🇪🇸 España</option>
+                                    <option value="do">🇩🇴 República Dominicana</option>
+                                    <option value="pa">🇵🇦 Panamá</option>
+                                    <option value="cr">🇨🇷 Costa Rica</option>
+                                    <option value="gt">🇬🇹 Guatemala</option>
+                                    <option value="hn">🇭🇳 Honduras</option>
+                                    <option value="sv">🇸🇻 El Salvador</option>
+                                    <option value="ni">🇳🇮 Nicaragua</option>
+                                    <option value="bo">🇧🇴 Bolivia</option>
+                                    <option value="py">🇵🇾 Paraguay</option>
+                                    <option value="uy">🇺🇾 Uruguay</option>
+                                    <option value="br">🇧🇷 Brasil</option>
+                                    <option value="otro">🌎 Otro país</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button class="btn btn-secondary" onclick="cancelarEdicionMisDatos()">
+                                    ← Cancelar
+                                </button>
+                                <button class="btn btn-primary" onclick="guardarMisDatos()">
+                                    💾 Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Completar Registro Screen -->
+            <div class="screen" id="completarRegistroScreen">
+                <div class="screen-header">
+                    <h2>📋 Completar Registro</h2>
+                    <button class="btn btn-secondary" onclick="showScreen('dashboard')">
+                        ← Volver
+                    </button>
+                </div>
+                
+                <!-- Información del Cliente Seleccionado -->
+                <div class="info-box" id="clienteInfoBox">
+                    <h4>👤 Información del Cliente</h4>
+                    <div id="clienteInfoContent">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+                
+                <div class="form-container">
+                    <!-- Sección: Datos Adicionales -->
+                    <div class="form-section">
+                        <h3 class="section-title">📋 Información Adicional</h3>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Dirección *</label>
+                            <input type="text" id="compDireccion" class="text-input" placeholder="Ej: Calle Principal #123" oninput="actualizarConfirmacionRegistro()">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Referencia de Dirección *</label>
+                            <input type="text" id="compReferencia" class="text-input" placeholder="Ej: Casa esquina con farmacia" oninput="actualizarConfirmacionRegistro()">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">País *</label>
+                            <select id="compPais" class="text-input" onchange="actualizarConfirmacionRegistro()">
+                                <option value="">Selecciona tu país...</option>
+                                <option value="ve">🇻🇪 Venezuela</option>
+                                <option value="co">🇨🇴 Colombia</option>
+                                <option value="pe">🇵🇪 Perú</option>
+                                <option value="ec">🇪🇨 Ecuador</option>
+                                <option value="ar">🇦🇷 Argentina</option>
+                                <option value="cl">🇨🇱 Chile</option>
+                                <option value="mx">🇲🇽 México</option>
+                                <option value="us">🇺🇸 Estados Unidos</option>
+                                <option value="es">🇪🇸 España</option>
+                                <option value="do">🇩🇴 República Dominicana</option>
+                                <option value="pa">🇵🇦 Panamá</option>
+                                <option value="cr">🇨🇷 Costa Rica</option>
+                                <option value="gt">🇬🇹 Guatemala</option>
+                                <option value="hn">🇭🇳 Honduras</option>
+                                <option value="sv">🇸🇻 El Salvador</option>
+                                <option value="ni">🇳🇮 Nicaragua</option>
+                                <option value="bo">🇧🇴 Bolivia</option>
+                                <option value="py">🇵🇾 Paraguay</option>
+                                <option value="uy">🇺🇾 Uruguay</option>
+                                <option value="br">🇧🇷 Brasil</option>
+                                <option value="otro">🌎 Otro país</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group full-width" style="margin-top: 15px;">
+                            <label class="input-label">Ubicación en el Mapa *</label>
+                            <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 10px;">Haz clic en el mapa para marcar tu ubicación exacta.</p>
+                            <div id="registroMap" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid var(--border-color); z-index: 1;"></div>
+                            <input type="hidden" id="compLatitud">
+                            <input type="hidden" id="compLongitud">
+                        </div>
+                    </div>
+                    
+                    <!-- Sección: Documentación -->
+                    <div class="form-section">
+                        <h3 class="section-title">📸 Documentación Requerida</h3>
+                        
+                        <div class="upload-section">
+                            <div class="upload-group">
+                                <label class="upload-label">Foto de Cédula (Frente) *</label>
+                                <div class="upload-area" id="uploadCedulaFrente" onclick="document.getElementById('inputCedulaFrente').click()">
+                                    <input type="file" id="inputCedulaFrente" accept="image/*" style="display: none;" onchange="handleFileSelect(this, 'previewCedulaFrente', 'uploadCedulaFrente')">
+                                    <div class="upload-content">
+                                        <span class="upload-icon">📷</span>
+                                        <span class="upload-text">Haz clic para subir o arrastra la imagen</span>
+                                    </div>
+                                    <img id="previewCedulaFrente" class="preview-image" style="display: none;">
+                                </div>
+                            </div>
+                            
+                            <div class="upload-group">
+                                <label class="upload-label">Foto de Cédula (Reverso) *</label>
+                                <div class="upload-area" id="uploadCedulaReverso" onclick="document.getElementById('inputCedulaReverso').click()">
+                                    <input type="file" id="inputCedulaReverso" accept="image/*" style="display: none;" onchange="handleFileSelect(this, 'previewCedulaReverso', 'uploadCedulaReverso')">
+                                    <div class="upload-content">
+                                        <span class="upload-icon">📷</span>
+                                        <span class="upload-text">Haz clic para subir o arrastra la imagen</span>
+                                    </div>
+                                    <img id="previewCedulaReverso" class="preview-image" style="display: none;">
+                                </div>
+                            </div>
+                            
+                            <div class="upload-group">
+                                <label class="upload-label">Foto Personal *</label>
+                                <div class="upload-area" id="uploadFotoUsuario" onclick="document.getElementById('inputFotoUsuario').click()">
+                                    <input type="file" id="inputFotoUsuario" accept="image/*" style="display: none;" onchange="handleFileSelect(this, 'previewFotoUsuario', 'uploadFotoUsuario')">
+                                    <div class="upload-content">
+                                        <span class="upload-icon">📷</span>
+                                        <span class="upload-text">Haz clic para subir o arrastra tu foto</span>
+                                    </div>
+                                    <img id="previewFotoUsuario" class="preview-image" style="display: none;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección: Confirmación -->
+                    <div class="form-section">
+                        <h3 class="section-title">✅ Confirmación</h3>
+                        
+                        <div class="confirmation-summary">
+                            <div class="summary-item">
+                                <span class="summary-label">Nombre:</span>
+                                <span class="summary-value" id="summaryNombre">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Cédula:</span>
+                                <span class="summary-value" id="summaryCedula">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Teléfono:</span>
+                                <span class="summary-value" id="summaryTelefono">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Correo:</span>
+                                <span class="summary-value" id="summaryCorreo">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Dirección:</span>
+                                <span class="summary-value" id="summaryDireccion">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Referencia:</span>
+                                <span class="summary-value" id="summaryReferencia">-</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">País:</span>
+                                <span class="summary-value" id="summaryPais">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" onclick="showScreen('dashboard')">
+                            ← Cancelar
+                        </button>
+                        <button class="btn btn-primary" onclick="confirmarRegistro()">
+                            ✅ Confirmar Datos
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Préstamo Detalle Screen -->
+            <div class="screen" id="prestamoDetalleScreen">
+                <div class="screen-header">
+                    <button class="btn btn-secondary" onclick="showScreen('prestamos')">
+                        ← Volver a Préstamos
+                    </button>
+                    <h2>📋 Detalle del Préstamo</h2>
+                </div>
+                
+                <div class="prestamo-detalle-container">
+                    <div class="prestamo-detalle-header">
+                        <div class="prestamo-detalle-avatar">
+                            <span class="avatar-icon-large">👤</span>
+                        </div>
+                        <div class="prestamo-detalle-info">
+                            <h2 id="prestamoDetalleCliente">-</h2>
+                            <p class="prestamo-detalle-pais" id="prestamoDetallePais">-</p>
+                            <span class="prestamo-detalle-status" id="prestamoDetalleStatus">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="prestamo-detalle-sections">
+                        <!-- Montos -->
+                        <div class="prestamo-detalle-section">
+                            <h4>💰 Información Financiera</h4>
+                            <div class="monto-grid-4">
+                                <div class="monto-item">
+                                    <span class="monto-label">Monto Original</span>
+                                    <span class="monto-valor" id="prestamoDetalleMonto">-</span>
+                                </div>
+                                <div class="monto-item">
+                                    <span class="monto-label">Tasa de Interés</span>
+                                    <span class="monto-valor" id="prestamoDetalleTasa">-</span>
+                                </div>
+                                <div class="monto-item">
+                                    <span class="monto-label">Monto Total</span>
+                                    <span class="monto-valor principal" id="prestamoDetalleTotal">-</span>
+                                </div>
+                                <div class="monto-item">
+                                    <span class="monto-label">Saldo Pendiente</span>
+                                    <span class="monto-valor pendiente" id="prestamoDetalleSaldo">-</span>
+                                </div>
+                                <div class="monto-item">
+                                    <span class="monto-label">Total Pagado</span>
+                                    <span class="monto-valor pagado" id="prestamoDetallePagado">-</span>
+                                </div>
+                                <div class="monto-item">
+                                    <span class="monto-label">Monto Cuota</span>
+                                    <span class="monto-valor" id="prestamoDetalleCuota">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detalles -->
+                        <div class="prestamo-detalle-section">
+                            <h4>📋 Detalles del Préstamo</h4>
+                            <div class="detalle-grid">
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Tipo de Pago:</span>
+                                    <span class="detalle-valor" id="prestamoDetalleTipo">-</span>
+                                </div>
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Número de Cuotas:</span>
+                                    <span class="detalle-valor" id="prestamoDetalleCuotas">-</span>
+                                </div>
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Día de Pago:</span>
+                                    <span class="detalle-valor" id="prestamoDetalleDiaPago">-</span>
+                                </div>
+                                <div class="detalle-item">
+                                    <span class="detalle-label">Fecha de Inicio:</span>
+                                    <span class="detalle-valor" id="prestamoDetalleFecha">-</span>
+                                </div>
+                                <div class="detalle-item full-width">
+                                    <span class="detalle-label">ID del Préstamo:</span>
+                                    <span class="detalle-valor" id="prestamoDetalleId">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Comprobante de Entrega de Dinero -->
+                        <div class="prestamo-detalle-section" id="sectionComprobanteEntrega">
+                            <h4>📸 Comprobante de Entrega del Dinero</h4>
+                            <div class="comprobante-display-box" style="margin-top: 15px; text-align: center;">
+                                <div class="comprobante-preview-card" style="padding: 15px; border: 1px dashed var(--border-color, #444); border-radius: 8px; background: rgba(255,255,255,0.05);">
+                                    <span id="comprobanteEntregaVacioText" class="text-muted" style="display: block; margin-bottom: 10px;">No se ha cargado comprobante</span>
+                                    <img id="comprobanteEntregaImg" src="" alt="Comprobante de Entrega" style="display: none; max-width: 100%; max-height: 350px; margin: 0 auto; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border: 2px solid var(--border-color, #444);">
+                                    <div style="margin-top: 15px;">
+                                        <button type="button" class="btn btn-secondary btn-small" id="btnVerComprobanteEntrega" style="display: none;">🔍 Ver en pantalla completa</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Progreso -->
+                        <div class="prestamo-detalle-section">
+                            <h4>📊 Progreso del Préstamo</h4>
+                            <div class="progreso-container">
+                                <div class="progreso-header">
+                                    <span class="progreso-label">Progreso</span>
+                                    <span class="progreso-porcentaje" id="prestamoDetalleProgresoText">0%</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="prestamoDetalleProgresoBar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="progreso-info">
+                                    <span class="progreso-texto" id="prestamoDetalleProgresoLabel">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Acciones -->
+                        <div class="prestamo-detalle-actions">
+                            <button class="btn btn-primary" id="prestamoDetalleEditarBtn">
+                                ✏️ Editar Préstamo
+                            </button>
+                            <button class="btn btn-success" id="prestamoDetallePagarBtn">
+                                💳 Registrar Pago
+                            </button>
+                        </div>
+                        
+                        <!-- Historial de Pagos -->
+                        <div class="prestamo-detalle-section">
+                            <h4>💳 Historial de Pagos</h4>
+                            <div id="prestamoDetallePagos" class="pagos-list">
+                                <!-- Se llena con JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Editar Préstamo Screen -->
+            <div class="screen" id="editarPrestamoScreen">
+                <div class="screen-header">
+                    <button class="btn btn-secondary" onclick="showScreen('prestamos')">
+                        ← Volver
+                    </button>
+                    <h2>✏️ Editar Préstamo</h2>
+                </div>
+                
+                <div class="form-container">
+                    <input type="hidden" id="editarPrestamoId">
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">👤 Cliente</h3>
+                        <div class="info-display">
+                            <span id="editarPrestamoCliente" class="cliente-nombre-display">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">💰 Datos Financieros</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="input-label">Monto Principal</label>
+                                <input type="number" id="editarPrestamoMonto" class="text-input" 
+                                       placeholder="0.00" step="0.01" onchange="calcularTotalEditar()">
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Tasa de Interés (%)</label>
+                                <input type="number" id="editarPrestamoTasa" class="text-input" 
+                                       placeholder="0" step="0.1" onchange="calcularTotalEditar()">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="input-label">Interés Generado</label>
+                                <input type="text" id="editarPrestamoInteres" class="text-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Monto Total</label>
+                                <input type="text" id="editarPrestamoTotal" class="text-input" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">📅 Condiciones de Pago</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="input-label">Tipo de Pago</label>
+                                <select id="editarPrestamoTipoPago" class="select-input" onchange="calcularTotalEditar()">
+                                    <option value="semanal">Semanal</option>
+                                    <option value="quincenal">Quincenal</option>
+                                    <option value="mensual">Mensual</option>
+                                    <option value="unico">Pago Único</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Número de Cuotas</label>
+                                <input type="number" id="editarPrestamoCuotas" class="text-input" 
+                                       placeholder="1" onchange="calcularTotalEditar()">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="input-label">Monto de Cuota</label>
+                                <input type="text" id="editarPrestamoMontoCuota" class="text-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="input-label">Día de Pago (del mes)</label>
+                                <input type="number" id="editarPrestamoDiaPago" class="text-input" 
+                                       placeholder="1" min="1" max="31">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">📋 Información Adicional</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="input-label">Fecha de Inicio</label>
+                                <input type="date" id="editarPrestamoFecha" class="text-input">
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="input-label">Descripción / Propósito</label>
+                            <textarea id="editarPrestamoDescripcion" class="text-input" rows="3" 
+                                      placeholder="Descripción del préstamo..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="btnGuardarEdicion" onclick="guardarEdicionPrestamo()">
+                            💾 Guardar Cambios
+                        </button>
+                        <button class="btn btn-secondary" onclick="showScreen('prestamos')">
+                            ❌ Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pagos Screen -->
+            <div class="screen" id="pagosScreen">
+                <!-- Vista para Admin: Registrar Pago -->
+                <div id="vistaAdminPagos">
+                    <div class="screen-header">
+                        <h2>💳 Registrar Pago</h2>
+                    </div>
+                    
+                    <div class="form-container">
+                        <div class="input-group">
+                            <label class="input-label">Seleccionar Préstamo</label>
+                            <select id="pagoPrestamo" class="text-input" onchange="loadPrestamoInfo()">
+                                <option value="">Selecciona un préstamo...</option>
+                            </select>
+                        </div>
+                        
+                        <div id="prestamoInfo" class="info-box hidden">
+                            <!-- Info del préstamo seleccionado -->
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Monto a Pagar</label>
+                            <input type="number" id="pagoMonto" class="text-input" placeholder="0.00">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Tipo de Pago</label>
+                            <select id="pagoTipo" class="text-input">
+                                <option value="cuota">Cuota Regular</option>
+                                <option value="abono">Abono</option>
+                                <option value="completo">Pago Completo</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="input-label">Notas (opcional)</label>
+                            <textarea id="pagoNotas" class="text-input" rows="3" placeholder="Notas adicionales..."></textarea>
+                        </div>
+                        
+                        <button class="btn btn-success" onclick="registrarPago()">
+                            💳 Confirmar Pago
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Vista para Cliente: Historial de Pagos -->
+                <div id="vistaClientePagos" style="display: none;">
+                    <div class="screen-header">
+                        <h2>💳 Mi Historial de Pagos</h2>
+                    </div>
+                    
+                    <div class="pagos-cliente-container">
+                        <div class="info-box">
+                            <h3>📊 Resumen de Pagos</h3>
+                            <div class="resumen-pagos-grid">
+                                <div class="resumen-item">
+                                    <span class="resumen-label">Total Pagado:</span>
+                                    <span class="resumen-valor" id="totalPagadoCliente">$0.00</span>
+                                </div>
+                                <div class="resumen-item">
+                                    <span class="resumen-label">Préstamos Activos:</span>
+                                    <span class="resumen-valor" id="prestamosActivosCliente">0</span>
+                                </div>
+                                <div class="resumen-item">
+                                    <span class="resumen-label">Último Pago:</span>
+                                    <span class="resumen-valor" id="ultimoPagoCliente">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="historial-pagos">
+                            <h3>📋 Historial Completo</h3>
+                            <div id="listaPagosCliente" class="card-list">
+                                <!-- Se llena con JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pago de Préstamo Específico Screen -->
+            <div class="screen" id="pagoPrestamoScreen">
+                <div class="screen-header">
+                    <button class="btn btn-secondary" onclick="showScreen('prestamos')">
+                        ← Volver
+                    </button>
+                    <h2>💳 Registrar Pago</h2>
+                </div>
+                
+                <div class="form-container">
+                    <input type="hidden" id="pagoPrestamoId">
+                    
+                    <!-- Info del préstamo -->
+                    <div class="info-box" id="pagoPrestamoInfoBox">
+                        <div class="prestamo-resumen-pago">
+                            <div class="resumen-item">
+                                <span class="resumen-label">Cliente:</span>
+                                <span class="resumen-valor" id="pagoPrestamoCliente">-</span>
+                            </div>
+                            <div class="resumen-item">
+                                <span class="resumen-label">Monto Total:</span>
+                                <span class="resumen-valor" id="pagoPrestamoMontoTotal">-</span>
+                            </div>
+                            <div class="resumen-item">
+                                <span class="resumen-label">Saldo Pendiente:</span>
+                                <span class="resumen-valor text-warning" id="pagoPrestamoSaldo">-</span>
+                            </div>
+                            <div class="resumen-item">
+                                <span class="resumen-label">Cuota Regular:</span>
+                                <span class="resumen-valor" id="pagoPrestamoCuota">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Selector de cantidad de cuotas -->
+                    <div class="form-section">
+                        <h3 class="section-title">📋 Cuotas a Pagar</h3>
+                        
+                        <div class="cuotas-counter-section">
+                            <div class="cuota-actual-info">
+                                <span class="cuota-label">Cuota mensual:</span>
+                                <span class="cuota-valor" id="cuotaMensualDisplay">$0.00</span>
+                            </div>
+                            
+                            <div class="cuotas-counter">
+                                <button type="button" class="counter-btn" onclick="cambiarCantidadCuotas(-1)">−</button>
+                                <div class="counter-display">
+                                    <span class="counter-num" id="cantidadCuotas">1</span>
+                                    <span class="counter-text">cuota<span id="pluralCuotas">s</span></span>
+                                </div>
+                                <button type="button" class="counter-btn" onclick="cambiarCantidadCuotas(1)">+</button>
+                            </div>
+                            
+                            <div class="todas-cuotas-option">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="pagarTodasCuotas" onchange="toggleTodasCuotasPago()">
+                                    <span>Pagar todas las cuotas pendientes</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Lista visual de cuotas -->
+                        <div class="cuotas-visual-list" id="cuotasVisualList">
+                            <!-- Se genera dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <!-- Monto personalizado -->
+                    <div class="input-group">
+                        <label class="input-label" id="montoLabel">Monto a Pagar</label>
+                        <input type="number" id="pagoMontoPersonalizado" class="text-input" placeholder="0.00" onchange="onMontoPersonalizadoChange()">
+                        <small class="input-help" id="inputHelpText">💵 En efectivo: ingresa el monto del billete (ej: 100000)</small>
+                    </div>
+                    
+                    <!-- Resumen de cuotas afectadas -->
+                    <div class="cuotas-afectadas-box" id="cuotasAfectadasBox">
+                        <h4>📊 Resumen de Cuotas</h4>
+                        <div id="resumenCuotasAfectadas">
+                            <!-- Se genera dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <!-- Forma de Pago -->
+                    <div class="form-section">
+                        <h3 class="section-title">💳 Forma de Pago</h3>
+                        
+                        <div class="forma-pago-options">
+                            <label class="forma-pago-option">
+                                <input type="radio" name="formaPago" value="efectivo" checked onchange="onFormaPagoChange()">
+                                <div class="forma-pago-card">
+                                    <span class="forma-pago-icon">💵</span>
+                                    <span class="forma-pago-text">Efectivo</span>
+                                </div>
+                            </label>
+                            
+                            <label class="forma-pago-option">
+                                <input type="radio" name="formaPago" value="transferencia" onchange="onFormaPagoChange()">
+                                <div class="forma-pago-card">
+                                    <span class="forma-pago-icon">🏦</span>
+                                    <span class="forma-pago-text">Transferencia</span>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <!-- Campos para transferencia -->
+                        <div id="transferenciaFields" style="display: none;">
+                            <div class="input-group">
+                                <label class="input-label">Número de Referencia</label>
+                                <input type="text" id="pagoReferencia" class="text-input" placeholder="Ej: 1234567890">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Comprobante (Captura)</label>
+                                <div class="file-upload-box" id="comprobanteUploadBox">
+                                    <input type="file" id="pagoComprobante" class="file-input" accept="image/*" onchange="onComprobanteSelect()">
+                                    <div class="upload-placeholder" id="comprobantePlaceholder">
+                                        <span class="upload-icon">📷</span>
+                                        <span class="upload-text">Click para subir comprobante</span>
+                                        <span class="upload-hint">o arrastra una imagen</span>
+                                    </div>
+                                    <div class="upload-preview hidden" id="comprobantePreview">
+                                        <img id="comprobanteImg" src="" alt="Comprobante">
+                                        <button type="button" class="remove-file-btn" onclick="removeComprobante()">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Total final -->
+                    <div class="pago-total-box">
+                        <span class="total-final-label">TOTAL A PAGAR:</span>
+                        <span class="total-final-valor" id="pagoTotalFinal">$0.00</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">Notas (opcional)</label>
+                        <textarea id="pagoNotasEspecifico" class="text-input" rows="3" placeholder="Notas adicionales..."></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn btn-success" onclick="registrarPagoEspecifico()">
+                            💳 Confirmar Pago
+                        </button>
+                        <button class="btn btn-secondary" onclick="showScreen('prestamos')">
+                            ❌ Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reportes Screen -->
+            <div class="screen" id="reportesScreen">
+                <div class="screen-header">
+                    <h2>📈 Reportes y Estadísticas</h2>
+                </div>
+                
+                <div class="report-cards">
+                    <div class="report-card" onclick="exportClientes()">
+                        <div class="report-icon">👥</div>
+                        <h4>Clientes</h4>
+                        <p>Exportar lista de clientes</p>
+                    </div>
+                    
+                    <div class="report-card" onclick="exportPrestamos()">
+                        <div class="report-icon">💰</div>
+                        <h4>Préstamos</h4>
+                        <p>Exportar préstamos activos</p>
+                    </div>
+                    
+                    <div class="report-card" onclick="exportPagos()">
+                        <div class="report-icon">💳</div>
+                        <h4>Pagos</h4>
+                        <p>Exportar historial de pagos</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reporte por Clientes (Admin) Screen -->
+            <div class="screen" id="reportePorClienteAdminScreen">
+                <div class="screen-header">
+                    <h2>📄 Reporte Detallado por Cliente</h2>
+                </div>
+                
+                <div class="form-container">
+                    <div class="input-group">
+                        <label class="input-label">Seleccionar Cliente</label>
+                        <select id="reporteClienteSelectAdmin" class="text-input">
+                            <option value="">Selecciona un cliente...</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="descargarReportePorClienteAdmin()" style="margin-top: 20px;">
+                        📥 Descargar Reporte
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Configuración Screen -->
+            <div class="screen" id="configScreen">
+                <div class="screen-header">
+                    <h2>⚙️ Configuración</h2>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Información del Sistema</h3>
+                    <div class="config-item">
+                        <span>Versión:</span>
+                        <span>1.0.0 (Python/Flask)</span>
+                    </div>
+                    <div class="config-item">
+                        <span>Base de Datos:</span>
+                        <span>SQLite</span>
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Cuenta</h3>
+                    <button class="btn btn-secondary" onclick="handleLogout()">
+                        Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+            <!-- Pantalla Mi Reporte (Cliente) -->
+            <div class="screen" id="miReporteScreen">
+                <div class="screen-header">
+                    <h2>📄 Mis Reportes</h2>
+                </div>
+                <div class="config-container">
+                    <p>Selecciona el tipo de reporte que deseas descargar:</p>
+                    <div style="display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
+                        
+                        <div style="background: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); width: 280px; text-align: center;">
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary);">Reporte Completo</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 15px;">Incluye todo: préstamos activos, completados y tu historial completo de pagos.</p>
+                            <button class="btn btn-primary" onclick="descargarMiReporteEspecifico('completo')">📥 Descargar Completo</button>
+                        </div>
+                        
+                        <div style="background: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); width: 280px; text-align: center;">
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary);">Préstamos Activos</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 15px;">Solo detalles de los préstamos que actualmente tienes por pagar.</p>
+                            <button class="btn btn-primary" onclick="descargarMiReporteEspecifico('activos')">📥 Descargar Activos</button>
+                        </div>
+
+                        <div style="background: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); width: 280px; text-align: center;">
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary);">Préstamos Realizados</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 15px;">Historial de los préstamos que ya has pagado en su totalidad.</p>
+                            <button class="btn btn-primary" onclick="descargarMiReporteEspecifico('completados')">📥 Descargar Realizados</button>
+                        </div>
+                        
+                        <div style="background: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); width: 280px; text-align: center;">
+                            <h3 style="margin-bottom: 10px; color: var(--text-primary);">Historial de Pagos</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 15px;">Listado detallado de todos los pagos y abonos realizados hasta la fecha.</p>
+                            <button class="btn btn-primary" onclick="descargarMiReporteEspecifico('pagos')">📥 Descargar Pagos</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Soporte Screen -->
+            <div class="screen" id="soporteScreen">
+                <div class="screen-header">
+                    <h2>🎧 Soporte Técnico</h2>
+                </div>
+                <div class="chat-container">
+                    <!-- Solo visible para admin -->
+                    <div class="chat-sidebar" id="chatSidebar" style="display: none;">
+                        <div class="chat-sidebar-header">Conversaciones</div>
+                        <div class="chat-contacts" id="chatContactsList">
+                            <!-- Contactos dinámicos -->
+                        </div>
+                    </div>
+                    
+                    <!-- Área principal de chat -->
+                    <div class="chat-main" id="chatMainArea">
+                        <div class="chat-header">
+                            <select id="chatClienteSelect" class="chat-cliente-select" style="display: none;" onchange="selectChatCliente(this.value)">
+                                <option value="">Seleccionar cliente...</option>
+                            </select>
+                            <span id="chatHeaderTitle">Chat de Soporte</span>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Mensajes dinámicos -->
+                            <div style="text-align: center; color: #888; margin-top: auto; margin-bottom: auto;">
+                                Selecciona un chat para comenzar
+                            </div>
+                        </div>
+                        <div class="chat-input-area" id="chatInputArea" style="display: flex; align-items: center; gap: 8px;">
+                            <input type="file" id="chatImageInput" accept="image/*" style="display: none;" onchange="uploadChatImage()">
+                            <button class="chat-attach-btn" onclick="document.getElementById('chatImageInput').click()" style="background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;" title="Adjuntar imagen">
+                                📎
+                            </button>
+                            <input type="text" id="chatInput" class="chat-input" placeholder="Escribe un mensaje..." onkeypress="if(event.key === 'Enter') enviarMensajeSoporte()">
+                            <button class="chat-send-btn" onclick="enviarMensajeSoporte()" style="flex-shrink: 0;">Enviar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+                
+        <!-- Modal: Ver Detalle Préstamo -->
+        <div class="modal" id="modalDetallePrestamo">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3>📋 Detalle del Préstamo</h3>
+                    <button class="close-btn" onclick="closeModal('modalDetallePrestamo')">×</button>
+                </div>
+                <div class="modal-body" id="detallePrestamoContent">
+                    <!-- Se llena con JS -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeModal('modalDetallePrestamo')">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para ver fotos -->
+    <div id="fotoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="fotoModalTitle">Ver Documentación</h3>
+                <button class="modal-close" onclick="cerrarFotoModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="fotoModalImage" src="" alt="Documento" style="max-width: 100%; max-height: 500px; border-radius: 8px;">
+                <p id="fotoModalMessage" style="text-align: center; color: var(--text-secondary);">No hay foto disponible</p>
+            </div>
+        </div>
+    </div>
+
+    
+    
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=1.2"></script>
+</body>
+</html>
